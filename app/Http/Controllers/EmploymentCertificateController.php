@@ -12,7 +12,6 @@ use App\Support\WorkflowHistory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -118,8 +117,7 @@ class EmploymentCertificateController extends Controller
                 WorkflowHistory::record('COE', $certificate, $request->user(), 'complete', 'Completed');
             });
         } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($file->path);
-            $file->delete();
+            $uploads->discard($file);
             throw $exception;
         }
 

@@ -12,7 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -64,7 +63,7 @@ class ConcernController extends Controller
                 return $record;
             });
         } catch (\Throwable $exception) {
-            $this->discard($file);
+            $files->discard($file);
             throw $exception;
         }
 
@@ -106,7 +105,7 @@ class ConcernController extends Controller
                     }
                 });
             } catch (\Throwable $exception) {
-                $this->discard($file);
+                $files->discard($file);
                 throw $exception;
             }
         }
@@ -123,14 +122,5 @@ class ConcernController extends Controller
     {
         RequestStatus::create(['request_type' => 'CONCERN', 'request_id' => $concern->id, 'status' => $status,
             'actor_id' => $request->user()->id, 'action' => $action, 'reason' => $reason, 'created_at' => now()]);
-    }
-
-    private function discard(?PrivateFile $file): void
-    {
-        if (! $file instanceof PrivateFile) {
-            return;
-        }
-        Storage::disk('local')->delete($file->path);
-        $file->delete();
     }
 }

@@ -17,7 +17,7 @@ class EmploymentCertificateTest extends TestCase
 
     public function test_certificate_flow_computes_annual_amounts_and_preserves_identity_and_private_pdf(): void
     {
-        Storage::fake('local');
+        Storage::fake('dts_nas');
         $employee = User::factory()->create(['name' => 'Original Employee', 'position_id' => Position::create(['title' => 'Original Position', 'division_id' => Division::create(['name' => 'Fictional division'])->id])->id]);
         $hr = User::factory()->create(['role' => 'hr']);
         config(['records.certificate_signer_ids' => [$hr->id], 'records.certificate_public_verification' => true]);

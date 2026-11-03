@@ -107,7 +107,7 @@ class PdsTest extends TestCase
 
     public function test_private_attachments_retain_the_original_until_a_valid_replacement_is_saved(): void
     {
-        Storage::fake('local');
+        Storage::fake('dts_nas');
         $user = User::factory()->create();
         $other = User::factory()->create();
         $this->actingAs($user);
@@ -123,19 +123,19 @@ class PdsTest extends TestCase
         $replacement = $this->post('/employees/'.$user->id.'/files', ['purpose' => 'government-id', 'file' => UploadedFile::fake()->create('replacement.pdf', 20, 'application/pdf')], ['Accept' => 'application/json'])->assertCreated()->json('id');
         $this->postJson('/profile/'.$user->id.'/government-id', ['data' => $data, 'file_id' => $replacement])->assertOk();
         $this->assertEquals($replacement, $user->pdsEntries()->latest('id')->first()->file_id);
-        Storage::disk('local')->assertExists($file->path);
+        Storage::disk('dts_nas')->assertExists($file->path);
         $this->assertTrue($user->pdsEntries()->where('file_id', $id)->exists());
         $this->actingAs($user)->postJson('/profile/'.$user->id.'/government-id', ['data' => $data, 'remove_file' => true])->assertOk();
         $this->assertNull($user->pdsEntries()->latest('id')->first()->file_id);
-        Storage::disk('local')->assertExists($file->path);
-        Storage::disk('local')->delete($file->path);
+        Storage::disk('dts_nas')->assertExists($file->path);
+        Storage::disk('dts_nas')->delete($file->path);
         $this->get('/files/'.$id)->assertNotFound();
         $this->assertDatabaseHas('audit_events', ['action' => 'file.missing']);
     }
 
     public function test_private_image_previews_require_the_same_record_authorization(): void
     {
-        Storage::fake('local');
+        Storage::fake('dts_nas');
         $owner = User::factory()->create();
         $other = User::factory()->create();
         $image = UploadedFile::fake()->createWithContent('id.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+juxkAAAAASUVORK5CYII='));

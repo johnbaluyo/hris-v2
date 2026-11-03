@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Models\Delegation;
-use App\Models\PrivateFile;
 use App\Models\RequestStatus;
 use App\Models\User;
+use App\Services\Files\PrivateUpload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 trait HandlesHrisRequests
 {
@@ -51,16 +50,12 @@ trait HandlesHrisRequests
             return null;
         }
         $request->validate(['attachment' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:10240']]);
-        $upload = $request->file('attachment');
-        $path = $upload->store('hris/'.$employee->id.'/requests', 'local');
-        abort_unless(is_string($path), 503, 'File storage is unavailable.');
-        try {
-            return PrivateFile::create(['user_id' => $employee->id, 'actor_id' => $request->user()->id, 'purpose' => 'request-evidence',
-                'original_name' => mb_substr(basename($upload->getClientOriginalName()), 0, 255), 'path' => $path,
-                'mime' => $upload->getMimeType(), 'size' => $upload->getSize(), 'checksum' => hash_file('sha256', $upload->getRealPath())])->id;
-        } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($path);
-            throw $exception;
-        }
+
+        return app(PrivateUpload::class)->store(
+            $request->file('attachment'),
+            $employee,
+            $request->user(),
+            'request-evidence',
+        )->id;
     }
 }

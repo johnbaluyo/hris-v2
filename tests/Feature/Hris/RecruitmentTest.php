@@ -23,7 +23,7 @@ class RecruitmentTest extends TestCase
 
     public function test_question_images_are_private_and_question_edits_do_not_replace_attempt_images(): void
     {
-        Storage::fake('local');
+        Storage::fake('dts_nas');
         $hr = User::factory()->create(['role' => 'hr']);
         $category = ExamCategory::create(['name' => 'Image exam', 'exam_type' => 'Written', 'time_limit' => 20]);
         $this->actingAs($hr)->post('/hr/recruitment/categories/'.$category->id.'/questions', ['question_type' => 3, 'question' => 'Illustrated essay', 'image' => UploadedFile::fake()->image('example.png')])->assertOk();
@@ -138,7 +138,7 @@ class RecruitmentTest extends TestCase
 
     public function test_evaluation_documents_are_private_to_hr_and_assigned_evaluators(): void
     {
-        Storage::fake('local');
+        Storage::fake('dts_nas');
         $applicant = $this->applicant();
         $vacancy = $this->vacancy();
         $application = RecruitmentApplication::create(['recruitment_vacancy_id' => $vacancy->id, 'user_id' => $applicant->id, 'profile_snapshot' => []]);

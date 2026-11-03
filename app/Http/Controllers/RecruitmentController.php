@@ -12,6 +12,7 @@ use App\Models\RecruitmentApplication;
 use App\Models\RecruitmentDocument;
 use App\Models\RecruitmentVacancy;
 use App\Models\User;
+use App\Services\Files\PrivateFileStorage;
 use App\Services\Files\PrivateUpload;
 use App\Support\Audit;
 use App\Support\WorkflowHistory;
@@ -20,7 +21,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -132,7 +132,7 @@ class RecruitmentController extends Controller
             });
         } catch (\Throwable $exception) {
             foreach ($stored as $file) {
-                Storage::disk('local')->delete($file->path);
+                $uploads->discard($file);
             }
             throw $exception;
         }
@@ -216,8 +216,7 @@ class RecruitmentController extends Controller
             $document = RecruitmentDocument::create(['user_id' => $owner->id, 'recruitment_application_id' => $application?->id,
                 'private_file_id' => $file->id, 'document_type' => $data['document_type'], 'side' => $data['side']]);
         } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($file->path);
-            $file->delete();
+            $uploads->discard($file);
             throw $exception;
         }
 
@@ -236,7 +235,7 @@ class RecruitmentController extends Controller
         return view('hris.recruitment-report', ['application' => $application->load('attempts', 'vacancy.position', 'applicant')]);
     }
 
-    public function image(Request $request, PrivateFile $file): StreamedResponse
+    public function image(Request $request, PrivateFile $file, PrivateFileStorage $storage): StreamedResponse
     {
         abort_unless($file->purpose === 'exam-image', 404);
         $actor = $request->user();
@@ -257,8 +256,8 @@ class RecruitmentController extends Controller
             }
         }
         abort_unless($allowed, 403);
-        abort_unless(Storage::disk('local')->exists($file->path), 404);
+        abort_unless($storage->exists($file->path), 404);
 
-        return Storage::disk('local')->response($file->path, $file->original_name, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return $storage->response($file->path, $file->original_name, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

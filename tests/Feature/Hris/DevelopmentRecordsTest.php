@@ -107,7 +107,7 @@ class DevelopmentRecordsTest extends TestCase
 
     public function test_concerns_and_documents_have_private_files_versions_and_audited_transitions(): void
     {
-        Storage::fake('local');
+        Storage::fake('dts_nas');
         $actors = $this->actors();
         $concern = $this->actingAs($actors['staff'])->post('/concerns', ['subject' => 'Workplace equipment', 'description' => 'A detailed equipment concern.',
             'attachment' => UploadedFile::fake()->create('same.pdf', 20, 'application/pdf')], ['Accept' => 'application/json'])->assertCreated()->json('id');

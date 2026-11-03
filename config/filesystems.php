@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'dts_disk' => env('DTS_STORAGE_DISK', 'dts_nas'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -45,6 +47,14 @@ return [
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
+        ],
+
+        'dts_nas' => [
+            'driver' => 'local',
+            'root' => env('DTS_NAS_PATH', '/mnt/synology/dts'),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => true,
         ],
 
         's3' => [

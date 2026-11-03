@@ -12,6 +12,7 @@ use App\Models\RequestStatus;
 use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Services\Attendance\AttendanceService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +64,7 @@ class WorkforceRequestsTest extends TestCase
 
     public function test_official_business_evidence_is_accepted_only_after_approval(): void
     {
-        Storage::fake('local');
+        Storage::fake('dts_nas');
         [$staff, $chief] = $this->actors();
         $response = $this->actingAs($staff)->postJson('/official-business', ['business_date' => '2026-10-26', 'type' => 1, 'destination' => 'Regional office',
             'go_directly' => true, 'return_to_office' => false, 'purpose' => 'Documented coordination'])->assertCreated();
@@ -148,6 +149,7 @@ class WorkforceRequestsTest extends TestCase
 
     public function test_leave_actions_are_role_scoped_oic_is_delegated_and_history_is_returned(): void
     {
+        $this->travelTo(CarbonImmutable::parse('2026-10-26 08:00:00', 'Asia/Manila'));
         [$staff, $chief, $hr, $director] = $this->actors();
         $otherStaff = User::factory()->create(['division_id' => $staff->division_id, 'role' => 'staff']);
         $response = $this->actingAs($staff)->postJson('/leave', ['leave_type_id' => 1, 'commutation' => 'not_requested', 'detail_code' => '1',

@@ -9,7 +9,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -61,8 +60,7 @@ class PersonnelDocumentController extends Controller
                 return $document;
             });
         } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($file->path);
-            $file->delete();
+            $files->discard($file);
             throw $exception;
         }
 
